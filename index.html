@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OSM War Room</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #020617;
+      color: white;
+    }
+    header {
+      padding: 30px;
+      background: linear-gradient(135deg, #064e3b, #020617);
+      border-bottom: 1px solid #1e293b;
+    }
+    h1 { margin: 0; font-size: 42px; }
+    h2 { margin-top: 0; }
+    p { color: #cbd5e1; line-height: 1.5; }
+    .container { max-width: 1200px; margin: auto; padding: 25px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 20px; }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    label { display: block; margin-top: 12px; color: #cbd5e1; font-size: 14px; }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: white;
+    }
+    textarea { min-height: 120px; }
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 14px;
+      background: #10b981;
+      color: #022c22;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    button:hover { background: #34d399; }
+    .result {
+      margin-top: 15px;
+      padding: 15px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      white-space: pre-line;
+      color: #e2e8f0;
+    }
+    .score {
+      font-size: 42px;
+      font-weight: bold;
+      color: #10b981;
+    }
+    .tag {
+      display: inline-block;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #064e3b;
+      color: #a7f3d0;
+      margin: 4px 4px 4px 0;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>OSM War Room</h1>
+  <p>Alles-in-één tool voor tactieken, transfers, teamanalyse en tegenstander-counters.</p>
+</header>
+
+<div class="container">
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>⚔️ Tactiek Generator</h2>
+
+      <label>Jouw teamrating</label>
+      <input id="ownRating" type="number" value="82">
+
+      <label>Tegenstander rating</label>
+      <input id="oppRating" type="number" value="86">
+
+      <label>Thuis of uit</label>
+      <select id="homeAway">
+        <option value="home">Thuis</option>
+        <option value="away">Uit</option>
+      </select>
+
+      <label>Tegenstander formatie</label>
+      <select id="oppFormation">
+        <option>4-3-3</option>
+        <option>4-4-2</option>
+        <option>4-5-1</option>
+        <option>3-4-3</option>
+        <option>5-3-2</option>
+        <option>5-4-1</option>
+      </select>
+
+      <button onclick="generateTactic()">Genereer tactiek</button>
+      <div id="tacticResult" class="result">Nog geen advies.</div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 Transfer Analyzer</h2>
+
+      <label>Spelernaam</label>
+      <input id="playerName" value="Wonderkid">
+
+      <label>Leeftijd</label>
+      <input id="playerAge" type="number" value="21">
+
+      <label>Rating</label>
+      <input id="playerRating" type="number" value="82">
+
+      <label>Waarde</label>
+      <input id="playerValue" type="number" value="18000000">
+
+      <label>Vraagprijs</label>
+      <input id="playerPrice" type="number" value="15000000">
+
+      <button onclick="analyzeTransfer()">Analyseer transfer</button>
+      <div id="transferResult" class="result">Nog geen analyse.</div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 Opponent Counter</h2>
+
+      <label>Clubnaam tegenstander</label>
+      <input id="clubName" value="Liverpool">
+
+      <label>Formatie</label>
+      <select id="counterFormation">
+        <option>4-3-3</option>
+        <option>4-4-2</option>
+        <option>4-5-1</option>
+        <option>3-4-3</option>
+        <option>5-3-2</option>
+        <option>5-4-1</option>
+      </select>
+
+      <label>Speelstijl</label>
+      <select id="playstyle">
+        <option>Wing play</option>
+        <option>Counter attack</option>
+        <option>Passing game</option>
+        <option>Long ball</option>
+        <option>Shoot on sight</option>
+      </select>
+
+      <label>Aanval rating</label>
+      <input id="attack" type="number" value="88">
+
+      <label>Middenveld rating</label>
+      <input id="midfield" type="number" value="84">
+
+      <label>Verdediging rating</label>
+      <input id="defense" type="number" value="80">
+
+      <button onclick="counterOpponent()">Counter tegenstander</button>
+      <div id="counterResult" class="result">Nog geen counter.</div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Team Analyzer</h2>
+
+      <label>Keeper rating</label>
+      <input id="gk" type="number" value="80">
+
+      <label>Verdediging rating</label>
+      <input id="def" type="number" value="78">
+
+      <label>Middenveld rating</label>
+      <input id="mid" type="number" value="84">
+
+      <label>Aanval rating</label>
+      <input id="att" type="number" value="86">
+
+      <label>Gemiddelde leeftijd</label>
+      <input id="avgAge" type="number" value="26">
+
+      <button onclick="analyzeTeam()">Analyseer team</button>
+      <div id="teamResult" class="result">Nog geen teamanalyse.</div>
+    </div>
+
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h2>🗂️ Spelersdatabase</h2>
+
+    <label>Speler toevoegen</label>
+    <input id="dbName" placeholder="Naam speler">
+
+    <label>Positie</label>
+    <select id="dbPosition">
+      <option>GK</option>
+      <option>DEF</option>
+      <option>MID</option>
+      <option>ATT</option>
+    </select>
+
+    <label>Rating</label>
+    <input id="dbRating" type="number" value="80">
+
+    <button onclick="addPlayer()">Voeg speler toe</button>
+
+    <div id="playerDatabase" class="result">Nog geen spelers toegevoegd.</div>
+  </div>
+
+</div>
+
+<script>
+  const players = [];
+
+  function generateTactic() {
+    const own = Number(document.getElementById("ownRating").value);
+    const opp = Number(document.getElementById("oppRating").value);
+    const homeAway = document.getElementById("homeAway").value;
+    const formation = document.getElementById("oppFormation").value;
+
+    const diff = own - opp;
+    let tactic = {};
+    
+    if (diff <= -8) {
+      tactic = {
+        formation: "5-3-2",
+        style: "Counter attack",
+        pressing: 48,
+        mentality: 32,
+        tempo: 66,
+        reason: "Je bent duidelijk zwakker. Speel compact en counter."
+      };
+    } else if (diff <= -3) {
+      tactic = {
+        formation: "4-5-1",
+        style: "Counter attack",
+        pressing: 58,
+        mentality: 42,
+        tempo: 68,
+        reason: "Je bent iets zwakker. Middenveld dichtzetten en counteren."
+      };
+    } else if (diff >= 8) {
+      tactic = {
+        formation: "4-3-3",
+        style: "Wing play",
+        pressing: 82,
+        mentality: 78,
+        tempo: 76,
+        reason: "Je bent sterker. Zet druk en speel dominant."
+      };
+    } else {
+      tactic = {
+        formation: "4-4-2",
+        style: "Passing game",
+        pressing: 68,
+        mentality: 58,
+        tempo: 70,
+        reason: "Teams zijn gelijkwaardig. Speel gebalanceerd."
+      };
+    }
+
+    if (homeAway === "away") {
+      tactic.pressing -= 6;
+      tactic.mentality -= 8;
+    }
+
+    const winChance = Math.max(12, Math.min(88, Math.round(50 + diff * 2 + (homeAway === "home" ? 5 : -5))));
+
+    document.getElementById("tacticResult").innerText =
+`Aanbevolen tactiek
+
+Formatie: ${tactic.formation}
+Speelstijl: ${tactic.style}
+Pressie: ${tactic.pressing}
+Mentaliteit: ${tactic.mentality}
+Tempo: ${tactic.tempo}
+Dekking: Zone
+Buitenspelval: ${diff > 5 ? "Ja" : "Nee"}
+Tackles: Normaal
+
+Winstkans: ${winChance}%
+
+Waarom:
+${tactic.reason}
+
+Tegen ${formation} is dit een veilige basis.`;
+  }
+
+  function analyzeTransfer() {
+    const name = document.getElementById("playerName").value;
+    const age = Number(document.getElementById("playerAge").value);
+    const rating = Number(document.getElementById("playerRating").value);
+    const value = Number(document.getElementById("playerValue").value);
+    const price = Number(document.getElementById("playerPrice").value);
+
+    const valueRatio = value / Math.max(price, 1);
+    const ageBonus = age <= 21 ? 18 : age <= 25 ? 12 : age <= 29 ? 5 : -8;
+    const score = Math.max(0, Math.min(100, Math.round((rating * 0.75) + (valueRatio * 25) + ageBonus - 35)));
+
+    let label = "Niet kopen";
+    let advice = "Te duur of te weinig potentie.";
+
+    if (score >= 85) {
+      label = "Topdeal";
+      advice = "Direct kopen. Goede waarde, leeftijd en rating.";
+    } else if (score >= 70) {
+      label = "Goede deal";
+      advice = "Kopen als je budget het toelaat.";
+    } else if (score >= 55) {
+      label = "Twijfelgeval";
+      advice = "Alleen kopen als je deze positie nodig hebt.";
+    }
+
+    document.getElementById("transferResult").innerText =
+`${name}
+
+Deal Score: ${score}/100
+Label: ${label}
+
+Advies:
+${advice}`;
+  }
+
+  function counterOpponent() {
+    const club = document.getElementById("clubName").value;
+    const formation = document.getElementById("counterFormation").value;
+    const playstyle = document.getElementById("playstyle").value;
+    const attack = Number(document.getElementById("attack").value);
+    const midfield = Number(document.getElementById("midfield").value);
+    const defense = Number(document.getElementById("defense").value);
+
+    let recFormation = "4-4-2";
+    let style = "Passing game";
+    let pressing = 65;
+    let mentality = 55;
+    let tempo = 65;
+    let explanation = "Balans houden en geen onnodige risico's nemen.";
+
+    if (formation === "4-3-3" || playstyle === "Wing play") {
+      recFormation = "4-5-1";
+      style = "Counter attack";
+      pressing = 58;
+      mentality = 38;
+      tempo = 72;
+      explanation = "Hun vleugels zijn gevaarlijk. Zet het middenveld vol en counter in de ruimte.";
+    }
+
+    if (formation === "3-4-3") {
+      recFormation = "5-3-2";
+      style = "Counter attack";
+      pressing = 52;
+      mentality = 34;
+      tempo = 68;
+      explanation = "Ze spelen aanvallend met drie spitsen. Extra verdediger gebruiken.";
+    }
+
+    if (formation === "4-5-1") {
+      recFormation = "4-3-3";
+      style = "Wing play";
+      pressing = 74;
+      mentality = 68;
+      tempo = 75;
+      explanation = "Ze blokkeren het centrum. Val aan via de zijkanten.";
+    }
+
+    if (formation === "5-3-2" || formation === "5-4-1") {
+      recFormation = "3-4-3";
+      style = "Wing play";
+      pressing = 78;
+      mentality = 74;
+      tempo = 76;
+      explanation = "Ze parkeren de bus. Maak het veld breed en verhoog de druk.";
+    }
+
+    if (attack >= defense + 5) {
+      pressing -= 8;
+      mentality -= 10;
+      explanation += " Hun aanval is sterker dan hun verdediging, dus speel niet te open.";
+    }
+
+    document.getElementById("counterResult").innerText =
+`Counterplan tegen ${club}
+
+Aanbevolen formatie: ${recFormation}
+Speelstijl: ${style}
+Pressie: ${pressing}
+Mentaliteit: ${mentality}
+Tempo: ${tempo}
+Dekking: Zone
+Buitenspelval: Nee
+Tackles: Normaal
+
+Analyse:
+Aanval tegenstander: ${attack}
+Middenveld tegenstander: ${midfield}
+Verdediging tegenstander: ${defense}
+
+Waarom:
+${explanation}`;
+  }
+
+  function analyzeTeam() {
+    const gk = Number(document.getElementById("gk").value);
+    const def = Number(document.getElementById("def").value);
+    const mid = Number(document.getElementById("mid").value);
+    const att = Number(document.getElementById("att").value);
+    const age = Number(document.getElementById("avgAge").value);
+
+    const lines = [
+      ["keeper", gk],
+      ["verdediging", def],
+      ["middenveld", mid],
+      ["aanval", att]
+    ];
+
+    lines.sort((a,b) => a[1] - b[1]);
+
+    const weakest = lines[0][0];
+    const strongest = lines[3][0];
+    const avg = Math.round((gk + def + mid + att) / 4);
+
+    let formation = "4-4-2";
+    if (att > mid && att > def) formation = "4-3-3";
+    if (mid > att && mid > def) formation = "4-5-1";
+    if (def < 78) formation = "5-3-2";
+
+    document.getElementById("teamResult").innerText =
+`Teamrapport
+
+Gemiddelde rating: ${avg}
+Gemiddelde leeftijd: ${age}
+
+Sterkste linie: ${strongest}
+Zwakste linie: ${weakest}
+
+Beste basisformatie: ${formation}
+
+Advies:
+Versterk eerst je ${weakest}.
+Train vooral jonge spelers met hoge rating.
+Verkoop oude spelers met lage rating.
+Koop spelers onder 25 jaar met goede prijs/waarde verhouding.`;
+  }
+
+  function addPlayer() {
+    const name = document.getElementById("dbName").value;
+    const position = document.getElementById("dbPosition").value;
+    const rating = Number(document.getElementById("dbRating").value);
+
+    if (!name) return alert("Vul eerst een spelernaam in.");
+
+    players.push({ name, position, rating });
+
+    document.getElementById("playerDatabase").innerText =
+      players.map((p, i) => `${i + 1}. ${p.name} | ${p.position} | Rating ${p.rating}`).join("\n");
+  }
+</script>
+
+</body>
+</html>
